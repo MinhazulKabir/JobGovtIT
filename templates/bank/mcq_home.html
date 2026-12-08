@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}বিষয় ও পরীক্ষাভিত্তিক MCQ{% endblock %}
+{% block content %}
+<section class="list-heading">
+  <div><span class="eyebrow">আগের সাইটের মতো গ্রুপে সাজানো</span><h1>MCQ অনুশীলন</h1><p>বিষয়ভিত্তিক প্রশ্ন থেকে পড়ুন, অথবা নির্দিষ্ট পরীক্ষার প্রশ্ন ধরে অনুশীলন করুন।</p></div>
+  <a class="button button-primary" href="{% url 'questions' %}">সব MCQ দেখুন</a>
+</section>
+
+<section class="section-block group-section">
+  <div class="section-heading"><div><span class="eyebrow">১২টি মূল বিষয়</span><h2>বিষয়ভিত্তিক MCQ</h2></div></div>
+  <div class="category-grid">
+    {% for group in topic_groups %}
+      <a class="category-card" href="{% url 'mcq_group' group.slug %}"><span class="category-symbol" aria-hidden="true">⌘</span><span class="category-copy"><strong>{{ group.title_bn|default:group.title }}</strong><small>{{ group.question_count }}টি প্রশ্ন</small></span><span class="category-arrow" aria-hidden="true">→</span></a>
+    {% empty %}<div class="empty-state"><strong>বিষয়ভিত্তিক MCQ গ্রুপ যোগ করা হচ্ছে</strong><p>ডেটা লোড হলে গ্রুপগুলো এখানে দেখা যাবে।</p></div>{% endfor %}
+  </div>
+</section>
+
+<section class="section-block group-section">
+  <div class="section-heading"><div><span class="eyebrow">পরীক্ষা ও মডিউল</span><h2>পরীক্ষাভিত্তিক MCQ</h2></div></div>
+  <div class="category-grid">
+    {% for group in exam_groups %}
+      <a class="category-card" href="{% url 'mcq_group' group.slug %}"><span class="category-symbol icon-mint" aria-hidden="true">✓</span><span class="category-copy"><strong>{{ group.title_bn|default:group.title }}</strong><small>{{ group.question_count }}টি প্রশ্ন</small></span><span class="category-arrow" aria-hidden="true">→</span></a>
+    {% empty %}<div class="empty-state"><strong>পরীক্ষাভিত্তিক MCQ গ্রুপ পাওয়া যায়নি</strong><p>প্রতিটি প্রশ্নের উৎস পেজ থেকে পরীক্ষার গ্রুপ তৈরি হয়।</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

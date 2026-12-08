@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if group %}{{ group.title_bn|default:group.title }}{% elif state == 'wrong' %}আগে ভুল হওয়া প্রশ্ন{% elif state == 'favorites' %}পছন্দের প্রশ্ন{% else %}MCQ প্রশ্ন{% endif %}{% endblock %}
+
+{% block content %}
+<section class="list-heading">
+  <div>
+    <span class="eyebrow">অনুশীলন ভান্ডার</span>
+    <h1>{% if group %}{{ group.title_bn|default:group.title }}{% elif state == 'wrong' %}আগে ভুল হওয়া প্রশ্ন{% elif state == 'favorites' %}আপনার পছন্দের প্রশ্ন{% else %}MCQ প্রশ্নসমূহ{% endif %}</h1>
+    <p>{% if group %}এই গ্রুপে {{ page_obj.paginator.count }}টি প্রশ্ন আছে।{% else %}অপশনে ক্লিক করলেই উত্তর সংরক্ষিত হবে।{% endif %} ভুল হওয়া প্রশ্ন আপনার অ্যাকাউন্টে লাল চিহ্নে থাকবে।</p>
+  </div>
+  <span class="result-count">{{ page_obj.paginator.count }}টি প্রশ্ন</span>
+</section>
+
+<nav class="filter-tabs" aria-label="প্রশ্নের ধরন">
+  <a class="{% if state == 'all' %}is-active{% endif %}" href="{% if group %}{% url 'mcq_group' group.slug %}{% else %}{% url 'questions' %}{% endif %}{% if selected_category %}?category={{ selected_category }}{% endif %}">সব প্রশ্ন</a>
+  {% if user.is_authenticated %}
+    <a class="{% if state == 'wrong' %}is-active{% endif %}" href="{% if group %}{% url 'mcq_group' group.slug %}{% else %}{% url 'questions' %}{% endif %}?state=wrong">আগে ভুল হয়েছিল</a>
+    <a class="{% if state == 'favorites' %}is-active{% endif %}" href="{% if group %}{% url 'mcq_group' group.slug %}{% else %}{% url 'questions' %}{% endif %}?state=favorites">পছন্দের তালিকা</a>
+  {% endif %}
+</nav>
+
+<form class="filter-panel" method="get" action="{% url 'questions' %}">
+  {% if state != 'all' %}<input type="hidden" name="state" value="{{ state }}">{% endif %}
+  <label class="filter-search"><span class="sr-only">প্রশ্ন খুঁজুন</span><input type="search" name="q" value="{{ search }}" placeholder="প্রশ্ন, অপশন বা উৎস খুঁজুন"></label>
+  <label class="filter-category"><span class="sr-only">বিষয় নির্বাচন</span>
+    <select name="category">
+      <option value="">সব বিষয়</option>
+      {% for category in categories %}<option value="{{ category.slug }}" {% if category.slug == selected_category %}selected{% endif %}>{{ category.name_bn }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="button button-outline" type="submit">ফিল্টার করুন</button>
+</form>
+
+<section class="question-list" aria-label="প্রশ্নের তালিকা">
+  {% for question in page_obj %}
+    <article id="question-{{ question.pk }}" class="question-card{% if question.has_wrong %} has-history-error{% endif %}">
+      <div class="question-topline">
+        <div class="question-tags"><span class="topic-tag">{{ question.category.name_bn }}</span>{% if question.source_label %}<span class="source-tag">{{ question.source_label }}</span>{% endif %}</div>
+        <div class="question-actions">
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'bookmark' question.pk %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}#question-{{ question.pk }}">
+              <button class="icon-button bookmark-button{% if question.is_bookmarked %} is-bookmarked{% endif %}" type="submit" aria-label="{% if question.is_bookmarked %}পছন্দ থেকে সরান{% else %}পছন্দে রাখুন{% endif %}" title="{% if question.is_bookmarked %}পছন্দ থেকে সরান{% else %}পছন্দে রাখুন{% endif %}">{% if question.is_bookmarked %}★{% else %}☆{% endif %}</button>
+            </form>
+          {% endif %}
+          <button class="copy-button" type="button" data-copy-question="{{ question.pk }}" title="প্রশ্ন ও অপশন কপি করুন"><span aria-hidden="true">▢</span> কপি</button>
+        </div>
+      </div>
+
+      <div class="question-main">
+        <span class="question-number">প্রশ্ন {{ page_obj.start_index|add:forloop.counter0 }}</span>
+        <h2 class="question-prompt">{{ question.prompt|linebreaksbr }}</h2>
+        {% if question.image_path %}
+          <a class="question-image-link" href="{% static question.image_path %}" target="_blank" rel="noopener" aria-label="প্রশ্নের ছবি বড় করে দেখুন">
+            <img class="question-image" src="{% static question.image_path %}" alt="প্রশ্নের চিত্র" loading="eager" decoding="sync">
+          </a>
+        {% endif %}
+      </div>
+
+      {% if user.is_authenticated %}
+        <form class="answer-options" method="post" action="{% url 'answer' question.pk %}">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% for choice in question.choices.all %}
+            <button class="option-button{% if question.latest_choice == choice.position and question.latest_correct == False %} is-wrong{% endif %}{% if answered_id == question.pk and choice.position == question.correct_index %} is-correct{% endif %}" type="submit" name="choice_index" value="{{ choice.position }}">
+              <span class="option-letter">{{ choice.letter }}</span>
+              <span class="option-text">{{ choice.text|linebreaksbr }}</span>
+              {% if answered_id == question.pk and choice.position == question.correct_index %}<span class="option-mark" aria-label="সঠিক উত্তর">✓</span>{% endif %}
+            </button>
+          {% endfor %}
+        </form>
+      {% else %}
+        <div class="answer-options read-only-options">
+          {% for choice in question.choices.all %}
+            <div class="option-button"><span class="option-letter">{{ choice.letter }}</span><span class="option-text">{{ choice.text|linebreaksbr }}</span></div>
+          {% endfor %}
+        </div>
+        <p class="login-hint"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">সাইন ইন করুন</a>—উত্তর সংরক্ষণ, পছন্দে রাখা ও ভুলের তালিকা দেখতে।</p>
+      {% endif %}
+
+      {% if answered_id == question.pk %}
+        <div class="answer-feedback{% if question.latest_correct %} feedback-correct{% else %} feedback-wrong{% endif %}" role="status">
+          <strong>{% if question.latest_correct %}চমৎকার, উত্তরটি সঠিক।{% else %}উত্তরটি ভুল হয়েছে।{% endif %}</strong>
+          <span>সঠিক উত্তর: {{ question.correct_choice.text }}</span>
+        </div>
+        {% if question.explanation_bn %}
+          <p class="explanation-bn"><strong>বাংলা ব্যাখ্যা:</strong> {{ question.explanation_bn }}</p>
+        {% else %}
+          <p class="explanation-bn"><strong>সংক্ষিপ্ত বাংলা উত্তর:</strong> সঠিক উত্তরটি “{{ question.correct_choice.text }}”। এটি {{ question.category.name_bn }} বিষয়ের প্রশ্ন; বিস্তারিত যুক্তির জন্য নিচের উৎসের ব্যাখ্যাটি দেখুন।</p>
+        {% endif %}
+      {% elif question.has_wrong %}
+        <div class="history-note"><span aria-hidden="true">!</span> এই প্রশ্নে আগে ভুল উত্তর দিয়েছিলেন।</div>
+      {% endif %}
+
+      {% if question.explanation %}
+        <details class="source-explanation"{% if answered_id == question.pk %} open{% endif %}><summary>উৎসের বিস্তারিত ব্যাখ্যা দেখুন</summary><p>{{ question.explanation|linebreaksbr }}</p></details>
+      {% endif %}
+    </article>
+  {% empty %}
+    <div class="empty-state empty-large">
+      <span class="empty-icon" aria-hidden="true">⌕</span>
+      <h2>{% if state == 'wrong' %}ভুলের তালিকা এখন খালি{% elif state == 'favorites' %}পছন্দের তালিকায় প্রশ্ন নেই{% else %}কোনো প্রশ্ন পাওয়া যায়নি{% endif %}</h2>
+      <p>{% if state == 'wrong' %}কোনো উত্তর ভুল হলে সেটি এখানে দেখা যাবে।{% elif state == 'favorites' %}প্রশ্নের তারকা চিহ্নে ক্লিক করলে এখানে পাওয়া যাবে।{% else %}অন্য শব্দ দিয়ে খুঁজুন অথবা বিষয় ফিল্টার বদলান।{% endif %}</p>
+      <a class="button button-outline" href="{% url 'questions' %}">সব প্রশ্ন দেখুন</a>
+    </div>
+  {% endfor %}
+</section>
+
+{% if page_obj.has_other_pages %}
+  <nav class="pagination" aria-label="পৃষ্ঠা পরিবর্তন">
+    {% if page_obj.has_previous %}<a class="page-link" href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← আগের পৃষ্ঠা</a>{% else %}<span class="page-link is-disabled">← আগের পৃষ্ঠা</span>{% endif %}
+    <span class="page-indicator">পৃষ্ঠা {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="page-link" href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">পরের পৃষ্ঠা →</a>{% else %}<span class="page-link is-disabled">পরের পৃষ্ঠা →</span>{% endif %}
+  </nav>
+{% endif %}
+<div class="copy-toast" role="status" aria-live="polite"></div>
+{% endblock %}

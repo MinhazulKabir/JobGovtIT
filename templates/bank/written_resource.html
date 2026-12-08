@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ resource.title_bn|default:resource.title }}{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="আপনি এখন এখানে"><a href="{% url 'written_home' %}">Written</a><span aria-hidden="true">/</span><a href="{% url 'written_collection' resource.collection.slug %}">{{ resource.collection.name_bn }}</a><span aria-hidden="true">/</span><span>{{ resource.title_bn|default:resource.title }}</span></nav>
+<header class="written-article-heading">
+  <span class="eyebrow">{{ resource.collection.name_bn }}</span><h1>{{ resource.title_bn|default:resource.title }}</h1>
+  <div class="article-actions"><a class="button button-quiet" href="{% url 'written_collection' resource.collection.slug %}">← তালিকায় ফিরুন</a>{% if resource.is_available %}<button class="button button-primary" type="button" data-copy-content="written-content">লেখা কপি করুন</button>{% endif %}</div>
+</header>
+{% if resource.is_available %}
+  {% if resource.intro %}<p class="written-intro">{{ resource.intro }}</p>{% endif %}
+  <article id="written-content" class="written-article">{{ resource.content_html|safe }}</article>
+{% else %}
+  <section class="empty-state locked-resource"><span class="empty-icon" aria-hidden="true">⌑</span><h2>মিরর কপিতে মূল প্রশ্নের লেখা পাওয়া যায়নি</h2><p>পুরোনো সাইটের এই পেজটি পাসওয়ার্ড বা সাবস্ক্রিপশন দিয়ে বন্ধ ছিল। তাই এখানে কোনো প্রশ্ন বা উত্তর বানিয়ে যোগ করা হয়নি।</p><a class="button button-outline" href="{% url 'written_collection' resource.collection.slug %}">এই বিভাগের অন্য লেখা দেখুন</a></section>
+{% endif %}
+<div class="copy-toast" role="status" aria-live="polite"></div>
+{% endblock %}

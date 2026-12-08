@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}পেজ পাওয়া যায়নি{% endblock %}
+{% block content %}<section class="empty-state error-page"><span class="error-code">404</span><h1>এই পেজটি পাওয়া যায়নি</h1><p>ঠিকানা বদলে যেতে পারে। প্রশ্ন ভান্ডারে ফিরে গিয়ে খুঁজে দেখুন।</p><a class="button button-primary" href="{% url 'home' %}">হোমে ফিরুন</a></section>{% endblock %}

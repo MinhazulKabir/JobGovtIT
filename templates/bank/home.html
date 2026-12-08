@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}আইটি MCQ অনুশীলন{% endblock %}
+
+{% block content %}
+<section class="hero-panel">
+  <div class="hero-copy">
+    <span class="eyebrow">আইটি পরীক্ষার প্রস্তুতি</span>
+    <h1>প্রতিদিন একটু অনুশীলন,<br><span>লক্ষ্যের আরও কাছে।</span></h1>
+    <p>বিষয়ভিত্তিক MCQ পড়ুন, সঙ্গে সঙ্গে উত্তর যাচাই করুন, আর নিজের ভুলগুলো পরে আবার অনুশীলন করুন।</p>
+    <form class="hero-search" method="get" action="{% url 'questions' %}">
+      <label class="sr-only" for="home-search">প্রশ্ন খুঁজুন</label>
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="home-search" name="q" type="search" placeholder="প্রশ্ন বা বিষয় লিখে খুঁজুন">
+      <button class="button button-primary" type="submit">খুঁজুন</button>
+    </form>
+    <a class="text-link hero-link" href="{% url 'questions' %}">সব প্রশ্ন দেখুন <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="study-card study-card-back"><span class="tiny-check">✓</span><i></i><i></i><i></i></div>
+    <div class="study-card study-card-front">
+      <span class="study-label">আজকের অনুশীলন</span>
+      <strong>আপনি পারবেন!</strong>
+      <div class="progress-track"><span></span></div>
+      <small>একটি প্রশ্ন দিয়ে শুরু করুন</small>
+    </div>
+    <div class="floating-dot dot-one"></div><div class="floating-dot dot-two"></div>
+  </div>
+</section>
+
+<section class="stats-grid" aria-label="প্রশ্ন ভান্ডারের পরিসংখ্যান">
+  <article class="stat-card"><span class="stat-icon icon-violet">▤</span><div><strong>{{ question_count }}</strong><span>টি অনুশীলনের প্রশ্ন</span></div></article>
+  <article class="stat-card"><span class="stat-icon icon-mint">◈</span><div><strong>{{ category_count }}</strong><span>টি বিষয়</span></div></article>
+  {% if user.is_authenticated %}
+    <article class="stat-card"><span class="stat-icon icon-peach">✓</span><div><strong>{{ correct_count|default:0 }}</strong><span>টি সঠিক উত্তর</span></div></article>
+  {% else %}
+    <article class="stat-card"><span class="stat-icon icon-peach">♡</span><div><strong>আপনার মতো</strong><span>নিজের গতিতে শিখুন</span></div></article>
+  {% endif %}
+</section>
+
+{% if user.is_authenticated %}
+<section class="welcome-strip">
+  <div><span class="eyebrow">আপনার অনুশীলন</span><h2>স্বাগতম, {{ user.username }}!</h2><p>এ পর্যন্ত {{ attempt_count }} বার উত্তর দিয়েছেন। {{ wrong_count }}টি ভুল প্রশ্ন আবার দেখে নিন।</p></div>
+  <div class="welcome-actions"><a class="button button-outline" href="{% url 'questions' %}?state=wrong">ভুলের তালিকা · {{ wrong_count }}</a><a class="button button-primary" href="{% url 'questions' %}?state=favorites">পছন্দের তালিকা · {{ bookmark_count }}</a></div>
+</section>
+{% endif %}
+
+<section class="study-path-grid" aria-label="প্রশ্নের ধরন">
+  <a class="study-path-card" href="{% url 'mcq_home' %}"><span class="study-path-icon">⌘</span><span><small>বিষয় ও পরীক্ষা ধরে</small><strong>MCQ গ্রুপ খুলুন</strong><span>আগের সাইটের মতো গ্রুপে সাজানো প্রশ্ন</span></span><b aria-hidden="true">→</b></a>
+  <a class="study-path-card" href="{% url 'written_home' %}"><span class="study-path-icon written-path-icon">▤</span><span><small>Written প্রস্তুতি</small><strong>প্রশ্নপত্র ও সমাধান</strong><span>ব্যাংক, BPSC, বিদ্যুৎ, গ্যাস ও অন্যান্য</span></span><b aria-hidden="true">→</b></a>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <div><span class="eyebrow">নিজের বিষয় বেছে নিন</span><h2>বিষয়ভিত্তিক প্রশ্ন</h2></div>
+    <a class="text-link" href="{% url 'questions' %}">সব বিষয় দেখুন <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="category-grid">
+    {% for category in categories %}
+      <a class="category-card" href="{% url 'questions' %}?category={{ category.slug }}">
+        <span class="category-symbol" aria-hidden="true">{% cycle '⌘' '⌁' '▦' '◉' '⌬' '◇' %}</span>
+        <span class="category-copy"><strong>{{ category.name_bn }}</strong><small>{{ category.active_question_count }}টি প্রশ্ন</small></span>
+        <span class="category-arrow" aria-hidden="true">→</span>
+      </a>
+    {% empty %}
+      <div class="empty-state"><strong>প্রশ্ন এখনো যোগ করা হয়নি</strong><p>ডেটাবেসে প্রশ্ন যোগ হলে বিষয়গুলো এখানে দেখা যাবে।</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

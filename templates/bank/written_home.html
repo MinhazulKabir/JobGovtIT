@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Written প্রশ্ন ও সমাধান{% endblock %}
+{% block content %}
+<section class="written-hero">
+  <span class="eyebrow">লিখিত প্রস্তুতি</span>
+  <h1>Written প্রশ্ন ও সমাধান</h1>
+  <p>ব্যাংক, BPSC, বিদ্যুৎ, গ্যাস ও অন্যান্য প্রতিষ্ঠানের লিখিত প্রশ্নপত্র এক জায়গায় পড়ুন। প্রতিটি পেজ এখন এই প্রজেক্টের নিজস্ব Django পেজে খোলে।</p>
+  <a class="button button-outline" href="{% url 'mcq_home' %}">MCQ গ্রুপ দেখুন</a>
+</section>
+<section class="section-block">
+  <div class="category-grid written-grid">
+    {% for collection in collections %}
+      <a class="written-collection-card" href="{% url 'written_collection' collection.slug %}">
+        <span class="written-card-icon" aria-hidden="true">▤</span><span><strong>{{ collection.name_bn }}</strong><small>{{ collection.resource_count }}টি প্রশ্নপত্র ও লেখা</small></span><span class="category-arrow" aria-hidden="true">→</span>
+      </a>
+    {% empty %}<div class="empty-state"><strong>Written সংগ্রহ শিগগিরই যোগ হবে</strong><p>ডেটাবেসে লেখা যোগ হলে এখানে পাওয়া যাবে।</p></div>{% endfor %}
+  </div>
+  <p class="written-source-note">কিছু পুরোনো Written Exam পেজের মূল প্রশ্ন মিরর করা কপিতে পাসওয়ার্ড/সাবস্ক্রিপশন দিয়ে বন্ধ ছিল। সে পেজগুলোতে অনুমান করে প্রশ্ন না লিখে, আসল লেখা পাওয়া যায়নি বলে স্পষ্টভাবে দেখানো হবে।</p>
+</section>
+{% endblock %}

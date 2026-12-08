@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}সাইন ইন{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside"><span class="eyebrow">আবার শুরু করুন</span><h1>আপনার অনুশীলন<br>চালিয়ে যান।</h1><p>আপনার উত্তর, পছন্দের প্রশ্ন ও ভুলের তালিকা অ্যাকাউন্টে সংরক্ষিত থাকে।</p><div class="auth-decoration" aria-hidden="true">✓</div></div>
+  <div class="auth-card"><span class="eyebrow">স্বাগতম</span><h2>সাইন ইন</h2><p class="muted">আপনার অ্যাকাউন্টে প্রবেশ করুন।</p>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      <label for="id_username">ইউজারনেম</label>{{ form.username }}{% if form.username.errors %}<small class="field-error">{{ form.username.errors }}</small>{% endif %}
+      <label for="id_password">পাসওয়ার্ড</label>{{ form.password }}{% if form.password.errors %}<small class="field-error">{{ form.password.errors }}</small>{% endif %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="button button-primary button-wide" type="submit">সাইন ইন করুন</button>
+    </form>
+    <p class="auth-switch">নতুন এখানে? <a href="{% url 'register' %}">অ্যাকাউন্ট খুলুন</a></p>
+  </div>
+</section>
+{% endblock %}

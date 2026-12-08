@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}সাময়িক সমস্যা{% endblock %}
+{% block content %}<section class="empty-state error-page"><span class="error-code">500</span><h1>সাময়িক সমস্যা হয়েছে</h1><p>কিছুক্ষণ পর আবার চেষ্টা করুন।</p><a class="button button-primary" href="{% url 'home' %}">হোমে ফিরুন</a></section>{% endblock %}

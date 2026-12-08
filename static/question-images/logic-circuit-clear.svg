@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="714" height="190" viewBox="0 0 714 190" role="img" aria-labelledby="title description">
+  <title id="title">A এবং B ইনপুটের লজিক সার্কিট</title>
+  <desc id="description">A ও B ইনপুটের NOT এবং OR গেট থেকে দুটি AND গেট ও একটি শেষ OR গেটের সার্কিট।</desc>
+  <defs>
+    <style>
+      .wire { fill: none; stroke: #263e5b; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .gate { fill: #fff; stroke: #263e5b; stroke-width: 4; stroke-linejoin: round; }
+      .label { fill: #203651; font: 700 24px system-ui, sans-serif; }
+    </style>
+  </defs>
+  <text class="label" x="12" y="52">A</text>
+  <text class="label" x="12" y="146">B</text>
+  <text class="label" x="681" y="110">X</text>
+
+  <!-- A goes to the upper AND gate and through a NOT gate to the OR gate. -->
+  <path class="wire" d="M34 44 H65 M65 44 V25 H410 V45 H432"/>
+  <path class="wire" d="M65 44 H91 M133 44 H230 V91 H308"/>
+  <path class="gate" d="M94 30 L124 44 L94 58 Z"/>
+  <circle class="gate" cx="129" cy="44" r="5"/>
+
+  <!-- B goes to the lower AND gate and through a NOT gate to the OR gate. -->
+  <path class="wire" d="M34 138 H65 M65 138 V169 H410 V151 H432"/>
+  <path class="wire" d="M65 138 H91 M133 138 H230 V115 H308"/>
+  <path class="gate" d="M94 124 L124 138 L94 152 Z"/>
+  <circle class="gate" cx="129" cy="138" r="5"/>
+
+  <!-- OR of the inverted inputs feeds both AND gates. -->
+  <path class="gate" d="M316 76 Q338 103 316 130 Q354 123 386 103 Q354 83 316 76 Z"/>
+  <path class="wire" d="M386 103 H408 V72 H432 M408 103 V124 H432"/>
+
+  <!-- The two AND outputs are combined by the final OR gate. -->
+  <path class="gate" d="M432 31 H462 A27 27 0 0 1 462 85 H432 Z"/>
+  <path class="gate" d="M432 110 H462 A27 27 0 0 1 462 164 H432 Z"/>
+  <path class="wire" d="M489 58 H512 V89 H541 M489 137 H512 V117 H541 M512 89 V117"/>
+  <path class="gate" d="M548 78 Q569 103 548 128 Q584 121 614 103 Q584 85 548 78 Z"/>
+  <path class="wire" d="M614 103 H671"/>
+</svg>

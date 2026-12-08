@@ -1,0 +1,66 @@
+{% load static %}
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="বাংলায় সাজানো আইটি MCQ অনুশীলন, অগ্রগতি, পছন্দের প্রশ্ন ও ভুলের তালিকা।">
+  <title>{% block title %}প্রযুক্তি অনুশীলন{% endblock %} | MCQ পাঠশালা</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script defer src="{% static 'js/app.js' %}"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'home' %}" aria-label="MCQ পাঠশালা হোম">
+        <span class="brand-mark" aria-hidden="true">প</span>
+        <span><strong>MCQ পাঠশালা</strong><small>আইটি শেখা, প্রতিদিন</small></span>
+      </a>
+      <nav class="main-nav" aria-label="প্রধান মেনু">
+        <a href="{% url 'home' %}">হোম</a>
+        <a href="{% url 'mcq_home' %}">MCQ গ্রুপ</a>
+        <a href="{% url 'written_home' %}">Written</a>
+        <a href="{% url 'questions' %}">সব প্রশ্ন</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'questions' %}?state=favorites">পছন্দের তালিকা</a>
+          <a href="{% url 'questions' %}?state=wrong">ভুলের তালিকা</a>
+        {% endif %}
+      </nav>
+      <div class="account-actions">
+        {% if user.is_authenticated %}
+          <span class="user-chip" title="সাইন ইন করা অ্যাকাউন্ট">{{ user.username }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="button button-quiet button-small" type="submit">সাইন আউট</button>
+          </form>
+        {% else %}
+          <a class="button button-quiet button-small" href="{% url 'login' %}">সাইন ইন</a>
+          <a class="button button-primary button-small" href="{% url 'register' %}">অ্যাকাউন্ট খুলুন</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="message-stack" aria-live="polite">
+      {% for message in messages %}
+        <div class="site-message site-message-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="main-content" class="page-shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>MCQ পাঠশালা</span>
+      <span>পড়ুন, অনুশীলন করুন, নিজের অগ্রগতি দেখুন।</span>
+      <a href="{% url 'questions' %}">প্রশ্ন ভান্ডার</a>
+    </div>
+  </footer>
+</body>
+</html>

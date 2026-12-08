@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}নতুন অ্যাকাউন্ট{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside"><span class="eyebrow">আজ থেকেই অনুশীলন</span><h1>নিজের শেখার<br>হিসাব রাখুন।</h1><p>ভুল উত্তর ও পছন্দের MCQ আপনার অ্যাকাউন্টে রেখে পরে আবার অনুশীলন করুন।</p><div class="auth-decoration" aria-hidden="true">✦</div></div>
+  <div class="auth-card"><span class="eyebrow">শুরু করুন</span><h2>অ্যাকাউন্ট তৈরি</h2><p class="muted">একটি ইউজারনেম ও নিরাপদ পাসওয়ার্ড দিন।</p>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <label for="{{ field.id_for_label }}">{% if field.name == 'username' %}ইউজারনেম{% elif field.name == 'password1' %}পাসওয়ার্ড{% else %}পাসওয়ার্ড আবার লিখুন{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<small class="field-help">{{ field.help_text|safe }}</small>{% endif %}
+        {% if field.errors %}<small class="field-error">{{ field.errors }}</small>{% endif %}
+      {% endfor %}
+      <button class="button button-primary button-wide" type="submit">অ্যাকাউন্ট খুলুন</button>
+    </form>
+    <p class="auth-switch">আগে থেকেই অ্যাকাউন্ট আছে? <a href="{% url 'login' %}">সাইন ইন করুন</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -7,22 +7,23 @@
 <section class="list-heading">
   <div>
     <span class="eyebrow">অনুশীলন ভান্ডার</span>
-    <h1>{% if group %}{{ group.title_bn|default:group.title }}{% elif state == 'wrong' %}আগে ভুল হওয়া প্রশ্ন{% elif state == 'favorites' %}আপনার পছন্দের প্রশ্ন{% else %}MCQ প্রশ্নসমূহ{% endif %}</h1>
-    <p>{% if group %}এই গ্রুপে {{ page_obj.paginator.count }}টি প্রশ্ন আছে।{% else %}অপশনে ক্লিক করলেই উত্তর সংরক্ষিত হবে।{% endif %} ভুল হওয়া প্রশ্ন আপনার অ্যাকাউন্টে লাল চিহ্নে থাকবে।</p>
+    <h1>{% if group %}{{ group.title_bn|default:group.title }}{% elif selected_source %}{{ selected_source }}{% elif selected_category %}{% for category in categories %}{% if category.slug == selected_category %}{{ category.name_bn }}{% endif %}{% endfor %}{% elif state == 'wrong' %}আগে ভুল হওয়া প্রশ্ন{% elif state == 'favorites' %}আপনার পছন্দের প্রশ্ন{% else %}MCQ প্রশ্নসমূহ{% endif %}</h1>
+    <p>{% if group or selected_source or selected_category %}এই তালিকায় {{ page_obj.paginator.count }}টি প্রশ্ন আছে।{% else %}অপশনে ক্লিক করলেই উত্তর সংরক্ষিত হবে।{% endif %} ভুল হওয়া প্রশ্ন আপনার অ্যাকাউন্টে লাল চিহ্নে থাকবে।</p>
   </div>
   <span class="result-count">{{ page_obj.paginator.count }}টি প্রশ্ন</span>
 </section>
 
 <nav class="filter-tabs" aria-label="প্রশ্নের ধরন">
-  <a class="{% if state == 'all' %}is-active{% endif %}" href="{% if group %}{% url 'mcq_group' group.slug %}{% else %}{% url 'questions' %}{% endif %}{% if selected_category %}?category={{ selected_category }}{% endif %}">সব প্রশ্ন</a>
+  <a class="{% if state == 'all' %}is-active{% endif %}" href="{% if group %}{% url 'mcq_group' group.slug %}{% else %}{% url 'questions' %}{% endif %}{% if selected_category or selected_source %}?{% if selected_category %}category={{ selected_category }}{% endif %}{% if selected_source %}{% if selected_category %}&amp;{% endif %}source={{ selected_source|urlencode }}{% endif %}{% endif %}">সব প্রশ্ন</a>
   {% if user.is_authenticated %}
-    <a class="{% if state == 'wrong' %}is-active{% endif %}" href="{% if group %}{% url 'mcq_group' group.slug %}{% else %}{% url 'questions' %}{% endif %}?state=wrong">আগে ভুল হয়েছিল</a>
-    <a class="{% if state == 'favorites' %}is-active{% endif %}" href="{% if group %}{% url 'mcq_group' group.slug %}{% else %}{% url 'questions' %}{% endif %}?state=favorites">পছন্দের তালিকা</a>
+    <a class="{% if state == 'wrong' %}is-active{% endif %}" href="{% if group %}{% url 'mcq_group' group.slug %}{% else %}{% url 'questions' %}{% endif %}?state=wrong{% if selected_category %}&amp;category={{ selected_category }}{% endif %}{% if selected_source %}&amp;source={{ selected_source|urlencode }}{% endif %}">আগে ভুল হয়েছিল</a>
+    <a class="{% if state == 'favorites' %}is-active{% endif %}" href="{% if group %}{% url 'mcq_group' group.slug %}{% else %}{% url 'questions' %}{% endif %}?state=favorites{% if selected_category %}&amp;category={{ selected_category }}{% endif %}{% if selected_source %}&amp;source={{ selected_source|urlencode }}{% endif %}">পছন্দের তালিকা</a>
   {% endif %}
 </nav>
 
-<form class="filter-panel" method="get" action="{% url 'questions' %}">
+<form class="filter-panel" method="get" action="{% if group %}{% url 'mcq_group' group.slug %}{% else %}{% url 'questions' %}{% endif %}">
   {% if state != 'all' %}<input type="hidden" name="state" value="{{ state }}">{% endif %}
+  {% if selected_source %}<input type="hidden" name="source" value="{{ selected_source }}">{% endif %}
   <label class="filter-search"><span class="sr-only">প্রশ্ন খুঁজুন</span><input type="search" name="q" value="{{ search }}" placeholder="প্রশ্ন, অপশন বা উৎস খুঁজুন"></label>
   <label class="filter-category"><span class="sr-only">বিষয় নির্বাচন</span>
     <select name="category">
@@ -37,7 +38,7 @@
   {% for question in page_obj %}
     <article id="question-{{ question.pk }}" class="question-card{% if question.has_wrong %} has-history-error{% endif %}">
       <div class="question-topline">
-        <div class="question-tags"><span class="topic-tag">{{ question.category.name_bn }}</span>{% if question.source_label %}<span class="source-tag">{{ question.source_label }}</span>{% endif %}</div>
+        <div class="question-tags"><a class="topic-tag" href="{% url 'questions' %}?category={{ question.category.slug }}" title="{{ question.category.name_bn }} বিষয়ের সব প্রশ্ন">{{ question.category.name_bn }}</a>{% if question.source_label %}<a class="source-tag" href="{% url 'questions' %}?source={{ question.source_label|urlencode }}" title="{{ question.source_label }} উৎসের সব প্রশ্ন">{{ question.source_label }}</a>{% endif %}</div>
         <div class="question-actions">
           {% if user.is_authenticated %}
             <form method="post" action="{% url 'bookmark' question.pk %}">
@@ -45,7 +46,6 @@
               <button class="icon-button bookmark-button{% if question.is_bookmarked %} is-bookmarked{% endif %}" type="submit" aria-label="{% if question.is_bookmarked %}পছন্দ থেকে সরান{% else %}পছন্দে রাখুন{% endif %}" title="{% if question.is_bookmarked %}পছন্দ থেকে সরান{% else %}পছন্দে রাখুন{% endif %}">{% if question.is_bookmarked %}★{% else %}☆{% endif %}</button>
             </form>
           {% endif %}
-          <button class="copy-button" type="button" data-copy-question="{{ question.pk }}" title="প্রশ্ন ও অপশন কপি করুন"><span aria-hidden="true">▢</span> কপি</button>
         </div>
       </div>
 
@@ -84,17 +84,19 @@
           <strong>{% if question.latest_correct %}চমৎকার, উত্তরটি সঠিক।{% else %}উত্তরটি ভুল হয়েছে।{% endif %}</strong>
           <span>সঠিক উত্তর: {{ question.correct_choice.text }}</span>
         </div>
-        {% if question.explanation_bn %}
-          <p class="explanation-bn"><strong>বাংলা ব্যাখ্যা:</strong> {{ question.explanation_bn }}</p>
-        {% else %}
-          <p class="explanation-bn"><strong>সংক্ষিপ্ত বাংলা উত্তর:</strong> সঠিক উত্তরটি “{{ question.correct_choice.text }}”। এটি {{ question.category.name_bn }} বিষয়ের প্রশ্ন; বিস্তারিত যুক্তির জন্য নিচের উৎসের ব্যাখ্যাটি দেখুন।</p>
-        {% endif %}
       {% elif question.has_wrong %}
         <div class="history-note"><span aria-hidden="true">!</span> এই প্রশ্নে আগে ভুল উত্তর দিয়েছিলেন।</div>
       {% endif %}
 
-      {% if question.explanation %}
-        <details class="source-explanation"{% if answered_id == question.pk %} open{% endif %}><summary>উৎসের বিস্তারিত ব্যাখ্যা দেখুন</summary><p>{{ question.explanation|linebreaksbr }}</p></details>
+      {% if question.explanation or question.explanation_bn %}
+        <details class="source-explanation"{% if answered_id == question.pk %} open{% endif %}>
+          <summary>উৎসের বিস্তারিত ব্যাখ্যা দেখুন</summary>
+          <div class="explanation-panel">
+            <p class="correct-answer"><strong>সঠিক উত্তর</strong><span>{{ question.correct_choice.text }}</span></p>
+            {% if question.explanation_bn %}<section class="explanation-bn"><h3>বাংলায় বিস্তারিত ব্যাখ্যা</h3><p>{{ question.explanation_bn|linebreaksbr }}</p></section>{% endif %}
+            {% if question.explanation %}<details class="source-original"><summary>মূল উৎসের ব্যাখ্যা</summary><p>{{ question.explanation|linebreaksbr }}</p></details>{% endif %}
+          </div>
+        </details>
       {% endif %}
     </article>
   {% empty %}
@@ -114,5 +116,4 @@
     {% if page_obj.has_next %}<a class="page-link" href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">পরের পৃষ্ঠা →</a>{% else %}<span class="page-link is-disabled">পরের পৃষ্ঠা →</span>{% endif %}
   </nav>
 {% endif %}
-<div class="copy-toast" role="status" aria-live="polite"></div>
 {% endblock %}

@@ -97,9 +97,12 @@ def question_list(request, group_slug=""):
             return page_not_found(request)
         questions = questions.filter(groups=group)
     category_slug = request.GET.get("category", "").strip()
+    source_label = request.GET.get("source", "").strip()
     search = request.GET.get("q", "").strip()
     if category_slug:
         questions = questions.filter(category__slug=category_slug)
+    if source_label:
+        questions = questions.filter(source_label=source_label)
     if search:
         questions = questions.filter(
             Q(prompt__icontains=search)
@@ -128,6 +131,7 @@ def question_list(request, group_slug=""):
             "page_obj": page_obj,
             "categories": _category_list(),
             "selected_category": category_slug,
+            "selected_source": source_label,
             "search": search,
             "state": state,
             "answered_id": answered_id,
